@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'pages/home_page.dart';
+import 'pages/splash_page.dart';
+import 'utils/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,11 +15,8 @@ class KopiKitaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Kopi Kita',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6F4E37)),
-        useMaterial3: true,
-      ),
-      home: const HomePage(),
+      theme: buildTheme(),
+      home: const SplashPage(),
     );
   }
 }

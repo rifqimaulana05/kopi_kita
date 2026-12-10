@@ -5,6 +5,12 @@ import 'database_helper.dart';
 class MenuDao {
   Future<Database> get _db => DatabaseHelper.instance.database;
 
+  static const _selectJoin = '''
+    SELECT m.*, c.name AS category_name
+    FROM menus m
+    JOIN categories c ON c.id = m.category_id
+  ''';
+
   Future<List<MenuItem>> getAll({String query = '', int? categoryId}) async {
     final db = await _db;
     final where = <String>[];
@@ -18,12 +24,34 @@ class MenuDao {
       args.add(categoryId);
     }
     final rows = await db.rawQuery('''
-      SELECT m.*, c.name AS category_name
-      FROM menus m
-      JOIN categories c ON c.id = m.category_id
+      $_selectJoin
       ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
       ORDER BY m.name
     ''', args);
+    return rows.map(MenuItem.fromMap).toList();
+  }
+
+  Future<List<MenuItem>> getFavorites() async {
+    final db = await _db;
+    final rows = await db
+        .rawQuery('$_selectJoin WHERE m.is_favorite = 1 ORDER BY m.name');
+    return rows.map(MenuItem.fromMap).toList();
+  }
+
+  /// Menu paling banyak terjual; kalau belum ada transaksi, urut nama.
+  Future<List<MenuItem>> getPopular({int limit = 6}) async {
+    final db = await _db;
+    final rows = await db.rawQuery('''
+      SELECT m.*, c.name AS category_name
+      FROM menus m
+      JOIN categories c ON c.id = m.category_id
+      LEFT JOIN (
+        SELECT menu_id, SUM(quantity) AS sold
+        FROM transaction_items GROUP BY menu_id
+      ) s ON s.menu_id = m.id
+      ORDER BY COALESCE(s.sold, 0) DESC, m.name
+      LIMIT ?
+    ''', [limit]);
     return rows.map(MenuItem.fromMap).toList();
   }
 
@@ -37,6 +65,12 @@ class MenuDao {
     return db.update('menus', m.toMap(), where: 'id = ?', whereArgs: [m.id]);
   }
 
+  Future<int> setFavorite(int id, bool value) async {
+    final db = await _db;
+    return db.update('menus', {'is_favorite': value ? 1 : 0},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<int> delete(int id) async {
     final db = await _db;
     return db.delete('menus', where: 'id = ?', whereArgs: [id]);
@@ -46,7 +80,7 @@ class MenuDao {
   Future<int> countTransactions(int menuId) async {
     final db = await _db;
     final rows = await db.rawQuery(
-        'SELECT COUNT(*) FROM transactions WHERE menu_id = ?', [menuId]);
+        'SELECT COUNT(*) FROM transaction_items WHERE menu_id = ?', [menuId]);
     return Sqflite.firstIntValue(rows) ?? 0;
   }
 }

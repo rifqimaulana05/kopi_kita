@@ -16,6 +16,7 @@ class MenuFormPage extends StatefulWidget {
 class _MenuFormPageState extends State<MenuFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
+  late final TextEditingController _desc;
   late final TextEditingController _price;
   List<Category> _categories = [];
   int? _categoryId;
@@ -27,6 +28,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.item?.name ?? '');
+    _desc = TextEditingController(text: widget.item?.description ?? '');
     _price = TextEditingController(
         text: widget.item == null ? '' : widget.item!.price.toString());
     _categoryId = widget.item?.categoryId;
@@ -36,6 +38,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
   @override
   void dispose() {
     _name.dispose();
+    _desc.dispose();
     _price.dispose();
     super.dispose();
   }
@@ -54,8 +57,10 @@ class _MenuFormPageState extends State<MenuFormPage> {
     final m = MenuItem(
       id: widget.item?.id,
       name: _name.text.trim(),
+      description: _desc.text.trim(),
       price: int.parse(_price.text.trim()),
       categoryId: _categoryId!,
+      isFavorite: widget.item?.isFavorite ?? false,
     );
     final dao = MenuDao();
     if (_isEdit) {
@@ -80,20 +85,24 @@ class _MenuFormPageState extends State<MenuFormPage> {
                 children: [
                   TextFormField(
                     controller: _name,
-                    decoration: const InputDecoration(
-                        labelText: 'Nama menu', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Nama menu'),
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? 'Nama menu wajib diisi'
                         : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
+                    controller: _desc,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                        labelText: 'Deskripsi (opsional)'),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
                     controller: _price,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                        labelText: 'Harga (Rp)',
-                        border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Harga (Rp)'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return 'Harga wajib diisi';
@@ -107,8 +116,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int>(
                     initialValue: _categoryId,
-                    decoration: const InputDecoration(
-                        labelText: 'Kategori', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Kategori'),
                     items: [
                       for (final c in _categories)
                         DropdownMenuItem(value: c.id, child: Text(c.name)),

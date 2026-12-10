@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../database/category_dao.dart';
 import '../models/category.dart';
+import '../utils/app_theme.dart';
 import '../utils/dialogs.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/search_field.dart';
 import 'category_form_page.dart';
 
 class CategoryPage extends StatefulWidget {
@@ -82,19 +85,8 @@ class _CategoryPageState extends State<CategoryPage> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _search,
-              onChanged: (_) => _load(),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Cari kategori',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-          ),
+          SearchField(
+              controller: _search, hint: 'Cari kategori', onChanged: _load),
           Expanded(child: _buildList()),
         ],
       ),
@@ -104,39 +96,42 @@ class _CategoryPageState extends State<CategoryPage> {
   Widget _buildList() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            _search.text.isEmpty
-                ? 'Belum ada kategori.\nTekan tombol + untuk menambah.'
-                : 'Tidak ada kategori yang cocok dengan pencarian.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return EmptyState(
+        icon: Icons.category_outlined,
+        message: _search.text.isEmpty
+            ? 'Belum ada kategori.\nTekan tombol + untuk menambah.'
+            : 'Tidak ada kategori yang cocok dengan pencarian.',
       );
     }
-    return ListView.separated(
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 88),
       itemCount: _items.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (_, i) {
         final c = _items[i];
-        return ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.category)),
-          title: Text(c.name),
-          subtitle: c.description.isEmpty ? null : Text(c.description),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                  tooltip: 'Ubah',
-                  icon: const Icon(Icons.edit),
-                  onPressed: () => _openForm(c)),
-              IconButton(
-                  tooltip: 'Hapus',
-                  icon: const Icon(Icons.delete),
-                  onPressed: () => _delete(c)),
-            ],
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          decoration: cardDecoration(),
+          child: ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: AppColors.sand,
+              child: Icon(Icons.category, color: AppColors.green),
+            ),
+            title: Text(c.name,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: c.description.isEmpty ? null : Text(c.description),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                    tooltip: 'Ubah',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _openForm(c)),
+                IconButton(
+                    tooltip: 'Hapus',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(c)),
+              ],
+            ),
           ),
         );
       },

@@ -51,8 +51,8 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text(_isEdit ? 'Ubah Kategori' : 'Tambah Kategori')),
+      appBar:
+          AppBar(title: Text(_isEdit ? 'Ubah Kategori' : 'Tambah Kategori')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -60,8 +60,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           children: [
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(
-                  labelText: 'Nama kategori', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Nama kategori'),
               validator: (v) => (v == null || v.trim().isEmpty)
                   ? 'Nama kategori wajib diisi'
                   : null,
@@ -70,9 +69,8 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
             TextFormField(
               controller: _desc,
               maxLines: 3,
-              decoration: const InputDecoration(
-                  labelText: 'Deskripsi (opsional)',
-                  border: OutlineInputBorder()),
+              decoration:
+                  const InputDecoration(labelText: 'Deskripsi (opsional)'),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(

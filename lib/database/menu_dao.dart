@@ -2,6 +2,18 @@ import 'package:sqflite/sqflite.dart';
 import '../models/menu_item.dart';
 import 'database_helper.dart';
 
+/// Pilihan urutan daftar menu. Nilai SQL-nya tetap di sini (whitelist)
+/// supaya tidak ada string mentah dari UI yang masuk ke ORDER BY.
+enum MenuSort {
+  nameAsc('A–Z', 'm.name'),
+  priceAsc('Termurah', 'm.price ASC, m.name'),
+  priceDesc('Termahal', 'm.price DESC, m.name');
+
+  final String label;
+  final String sql;
+  const MenuSort(this.label, this.sql);
+}
+
 class MenuDao {
   Future<Database> get _db => DatabaseHelper.instance.database;
 
@@ -11,7 +23,11 @@ class MenuDao {
     JOIN categories c ON c.id = m.category_id
   ''';
 
-  Future<List<MenuItem>> getAll({String query = '', int? categoryId}) async {
+  Future<List<MenuItem>> getAll({
+    String query = '',
+    int? categoryId,
+    MenuSort orderBy = MenuSort.nameAsc,
+  }) async {
     final db = await _db;
     final where = <String>[];
     final args = <Object?>[];
@@ -26,7 +42,7 @@ class MenuDao {
     final rows = await db.rawQuery('''
       $_selectJoin
       ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
-      ORDER BY m.name
+      ORDER BY ${orderBy.sql}
     ''', args);
     return rows.map(MenuItem.fromMap).toList();
   }

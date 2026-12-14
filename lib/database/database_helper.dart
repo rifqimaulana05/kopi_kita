@@ -120,5 +120,18 @@ class DatabaseHelper {
         makanan);
     await addMenu('Avocado Toast', 'Roti panggang dengan alpukat segar',
         32000, makanan);
+    await addMenu('Flat White', 'Espresso ganda dengan susu microfoam',
+        27000, kopi);
+    await addMenu('Kopi Susu Gula Aren', 'Kopi susu dengan manis gula aren',
+        24000, kopi,
+        fav: true);
+    await addMenu('Affogato', 'Espresso panas di atas es krim vanila', 32000,
+        kopi);
+    await addMenu('Chocolate', 'Coklat pekat dengan susu', 26000, nonKopi);
+    await addMenu('Thai Tea', 'Teh Thailand manis dan creamy', 20000, nonKopi);
+    await addMenu('Pisang Goreng Keju', 'Renyah di luar, lumer di dalam',
+        18000, makanan);
+    await addMenu('Roti Bakar Coklat', 'Roti bakar dengan selai coklat', 17000,
+        makanan);
   }
 }

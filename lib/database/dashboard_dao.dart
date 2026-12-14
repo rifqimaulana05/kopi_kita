@@ -12,8 +12,16 @@ class DashboardDao {
       'favorites':
           await scalar('SELECT COUNT(*) FROM menus WHERE is_favorite = 1'),
       'transactions': await scalar('SELECT COUNT(*) FROM transactions'),
-      'revenue':
-          await scalar('SELECT COALESCE(SUM(total), 0) FROM transactions'),
+      'active': await scalar(
+          "SELECT COUNT(*) FROM transactions WHERE status IN ('Menunggu','Diproses','Siap Diambil')"),
+      'completed': await scalar(
+          "SELECT COUNT(*) FROM transactions WHERE status = 'Selesai'"),
+      // Penjualan hanya dari pesanan Selesai.
+      'revenue': await scalar(
+          "SELECT COALESCE(SUM(total), 0) FROM transactions WHERE status = 'Selesai'"),
+      'members': await scalar('SELECT COUNT(*) FROM members'),
+      'member_points':
+          await scalar('SELECT COALESCE(SUM(points), 0) FROM members'),
     };
   }
 }

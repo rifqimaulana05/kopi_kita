@@ -1,9 +1,9 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// 4 tabel sqlite:
+/// 5 tabel sqlite:
 /// categories <- menus (category_id) <- transaction_items (menu_id)
-///                                      transaction_items (transaction_id) -> transactions
+/// members <- transactions (member_id) <- transaction_items (transaction_id)
 class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
@@ -18,13 +18,14 @@ class DatabaseHelper {
     final path = join(await getDatabasesPath(), 'kopi_kita.db');
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) => _createAll(db),
       // Versi 1 (skema lama) dibuang dan dibuat ulang.
       onUpgrade: (db, oldVersion, newVersion) async {
         await db.execute('DROP TABLE IF EXISTS transaction_items');
         await db.execute('DROP TABLE IF EXISTS transactions');
+        await db.execute('DROP TABLE IF EXISTS members');
         await db.execute('DROP TABLE IF EXISTS menus');
         await db.execute('DROP TABLE IF EXISTS categories');
         await _createAll(db);
@@ -50,11 +51,24 @@ class DatabaseHelper {
         FOREIGN KEY (category_id) REFERENCES categories (id)
       )''');
     await db.execute('''
+      CREATE TABLE members (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        points INTEGER NOT NULL DEFAULT 0
+      )''');
+    await db.execute('''
       CREATE TABLE transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         customer_name TEXT NOT NULL,
+        member_id INTEGER,
+        pickup_time TEXT NOT NULL,
+        notes TEXT,
+        status TEXT NOT NULL DEFAULT 'Menunggu',
         total INTEGER NOT NULL,
-        created_at TEXT NOT NULL
+        points_earned INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (member_id) REFERENCES members (id)
       )''');
     await db.execute('''
       CREATE TABLE transaction_items (
@@ -68,6 +82,10 @@ class DatabaseHelper {
       )''');
 
     // Data awal supaya aplikasi tidak kosong saat pertama dibuka.
+    await db.insert(
+        'members', {'name': 'Budi Santoso', 'phone': '081234567890', 'points': 120});
+    await db.insert(
+        'members', {'name': 'Siti Aminah', 'phone': '081298765432', 'points': 40});
     final kopi = await db.insert('categories',
         {'name': 'Kopi', 'description': 'Minuman berbahan dasar kopi'});
     final nonKopi = await db.insert('categories',
@@ -102,5 +120,18 @@ class DatabaseHelper {
         makanan);
     await addMenu('Avocado Toast', 'Roti panggang dengan alpukat segar',
         32000, makanan);
+    await addMenu('Flat White', 'Espresso ganda dengan susu microfoam',
+        27000, kopi);
+    await addMenu('Kopi Susu Gula Aren', 'Kopi susu dengan manis gula aren',
+        24000, kopi,
+        fav: true);
+    await addMenu('Affogato', 'Espresso panas di atas es krim vanila', 32000,
+        kopi);
+    await addMenu('Chocolate', 'Coklat pekat dengan susu', 26000, nonKopi);
+    await addMenu('Thai Tea', 'Teh Thailand manis dan creamy', 20000, nonKopi);
+    await addMenu('Pisang Goreng Keju', 'Renyah di luar, lumer di dalam',
+        18000, makanan);
+    await addMenu('Roti Bakar Coklat', 'Roti bakar dengan selai coklat', 17000,
+        makanan);
   }
 }

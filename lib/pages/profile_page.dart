@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../database/dashboard_dao.dart';
 import '../utils/app_theme.dart';
 import '../utils/dialogs.dart';
-import '../utils/format.dart';
 import 'category_page.dart';
+import 'member_page.dart';
 import 'wishlist_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -35,10 +35,6 @@ class _ProfilePageState extends State<ProfilePage> {
         future: _future,
         builder: (context, snap) {
           final s = snap.data ?? const <String, int>{};
-          final revenue = s['revenue'] ?? 0;
-          final points = revenue ~/ 1000;
-          const target = 500;
-          final progress = (points % target) / target;
           return ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -94,33 +90,25 @@ class _ProfilePageState extends State<ProfilePage> {
                               const Icon(Icons.card_giftcard,
                                   color: AppColors.green),
                               const SizedBox(width: 8),
-                              const Text('Poin Kopi Kita',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.w600)),
+                              Text('${s['members'] ?? 0} member',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600)),
                               const Spacer(),
-                              Text('$points',
+                              Text('${s['member_points'] ?? 0}',
                                   style: const TextStyle(
                                       fontSize: 26,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.green)),
+                              const Text(' poin',
+                                  style: TextStyle(color: AppColors.green)),
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 8,
-                              backgroundColor: Colors.white,
-                              color: AppColors.green,
-                            ),
-                          ),
                           const SizedBox(height: 8),
-                          Text(
-                            'Setiap ${rupiah(1000)} belanja = 1 poin. '
-                            'Kumpulkan $target poin untuk 1 minuman gratis.',
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.muted),
+                          const Text(
+                            'Setiap Rp 1.000 pesanan selesai = 1 poin member. '
+                            'Kumpulkan 500 poin untuk 1 minuman gratis.',
+                            style:
+                                TextStyle(fontSize: 12, color: AppColors.muted),
                           ),
                         ],
                       ),
@@ -134,6 +122,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 decoration: cardDecoration(),
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.people_outline),
+                      title: const Text('Kelola Member'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _open(const MemberPage()),
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.favorite_border),
                       title: const Text('Menu Favorit'),
@@ -155,7 +150,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       onTap: () => showInfo(
                         context,
                         'Kopi Kita',
-                        'Aplikasi manajemen coffee shop dengan Flutter dan sqlite.\n\n'
+                        'Aplikasi pemesanan kopi online (pick up) dengan Flutter dan sqlite.\n\n'
                             'Dibuat oleh Rifqi, Dhiemaz, dan Dhyo.',
                       ),
                     ),

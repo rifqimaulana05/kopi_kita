@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
-Future<bool> confirmDelete(
-    BuildContext context, String title, String message) async {
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -13,11 +17,17 @@ Future<bool> confirmDelete(
             child: const Text('Batal')),
         FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus')),
+            child: Text(confirmLabel)),
       ],
     ),
   );
   return result ?? false;
+}
+
+Future<bool> confirmDelete(
+    BuildContext context, String title, String message) {
+  return confirmAction(context,
+      title: title, message: message, confirmLabel: 'Hapus');
 }
 
 Future<void> showInfo(BuildContext context, String title, String message) {

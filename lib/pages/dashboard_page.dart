@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/cart_button.dart';
 import '../widgets/menu_thumb.dart';
+import '../widgets/status_badge.dart';
 import 'menu_detail_page.dart';
 import 'transaction_detail_page.dart';
 
@@ -99,7 +100,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Total Penjualan',
+                      const Text('Total Penjualan (pesanan selesai)',
                           style: TextStyle(color: Colors.white70)),
                       const SizedBox(height: 4),
                       FittedBox(
@@ -112,7 +113,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${s['transactions']} transaksi • ${revenue ~/ 1000} poin terkumpul',
+                        '${s['completed']} pesanan selesai • ${s['member_points']} poin member',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     ],
@@ -137,8 +138,16 @@ class _DashboardPageState extends State<DashboardPage> {
                         value: '${s['categories']}'),
                     _StatCard(
                         icon: Icons.receipt_long,
-                        label: 'Total Transaksi',
+                        label: 'Total Pesanan',
                         value: '${s['transactions']}'),
+                    _StatCard(
+                        icon: Icons.pending_actions,
+                        label: 'Pesanan Aktif',
+                        value: '${s['active']}'),
+                    _StatCard(
+                        icon: Icons.card_membership,
+                        label: 'Member',
+                        value: '${s['members']}'),
                     _StatCard(
                         icon: Icons.favorite,
                         label: 'Menu Favorit',
@@ -202,7 +211,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                   ),
                 const SizedBox(height: 24),
-                const Text('Transaksi Terbaru',
+                const Text('Pesanan Terbaru',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
@@ -211,7 +220,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     padding: EdgeInsets.symmetric(vertical: 24),
                     child: Center(
                       child: Text(
-                          'Belum ada transaksi.\nTambahkan menu ke keranjang lalu checkout.',
+                          'Belum ada pesanan.\nTambahkan menu ke keranjang lalu pesan.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.muted)),
                     ),
@@ -227,7 +236,12 @@ class _DashboardPageState extends State<DashboardPage> {
                         title: Text('Pesanan #${t.id} • ${t.customerName}',
                             style:
                                 const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(tanggal(t.createdAt)),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: StatusBadge(t.status)),
+                        ),
                         trailing: Text(rupiah(t.total),
                             style: const TextStyle(
                                 fontWeight: FontWeight.w700,

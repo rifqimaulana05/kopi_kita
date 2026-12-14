@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../database/transaction_dao.dart';
+import '../models/order_status.dart';
 import '../models/transaction_record.dart';
 import '../utils/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/cart_button.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/search_field.dart';
+import '../widgets/status_badge.dart';
 import 'transaction_detail_page.dart';
 
 class TransactionPage extends StatefulWidget {
@@ -19,6 +21,7 @@ class _TransactionPageState extends State<TransactionPage> {
   final _dao = TransactionDao();
   final _search = TextEditingController();
   List<TransactionRecord> _items = [];
+  String? _status; // null = semua
   bool _loading = true;
 
   @override
@@ -34,7 +37,7 @@ class _TransactionPageState extends State<TransactionPage> {
   }
 
   Future<void> _load() async {
-    final data = await _dao.getAll(query: _search.text.trim());
+    final data = await _dao.getAll(query: _search.text.trim(), status: _status);
     if (!mounted) return;
     setState(() {
       _items = data;
@@ -64,7 +67,32 @@ class _TransactionPageState extends State<TransactionPage> {
               controller: _search,
               hint: 'Cari pelanggan atau menu',
               onChanged: _load),
+          _filterChips(),
           Expanded(child: _buildList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChips() {
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          for (final st in [null, ...OrderStatus.all])
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(st ?? 'Semua'),
+                selected: _status == st,
+                onSelected: (_) {
+                  setState(() => _status = st);
+                  _load();
+                },
+              ),
+            ),
         ],
       ),
     );
@@ -75,9 +103,9 @@ class _TransactionPageState extends State<TransactionPage> {
     if (_items.isEmpty) {
       return EmptyState(
         icon: Icons.receipt_long_outlined,
-        message: _search.text.isEmpty
-            ? 'Belum ada pesanan.\nTambahkan menu ke keranjang lalu checkout.'
-            : 'Tidak ada pesanan yang cocok dengan pencarian.',
+        message: (_search.text.isEmpty && _status == null)
+            ? 'Belum ada pesanan.\nTambahkan menu ke keranjang lalu pesan.'
+            : 'Tidak ada pesanan yang cocok dengan pencarian/filter.',
       );
     }
     return ListView.builder(
@@ -96,10 +124,19 @@ class _TransactionPageState extends State<TransactionPage> {
             ),
             title: Text('Pesanan #${t.id} • ${t.customerName}',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(
-              '${t.menuNames}\n${tanggal(t.createdAt)}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.menuNames,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text('Ambil: ${t.pickupTime}',
+                      style: const TextStyle(color: AppColors.muted)),
+                  const SizedBox(height: 4),
+                  StatusBadge(t.status),
+                ],
+              ),
             ),
             isThreeLine: true,
             trailing: Text(rupiah(t.total),

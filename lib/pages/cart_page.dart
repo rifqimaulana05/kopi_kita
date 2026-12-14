@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../database/transaction_dao.dart';
 import '../services/cart_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/dialogs.dart';
 import '../utils/format.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/menu_thumb.dart';
+import 'checkout_page.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -15,16 +15,7 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _customer = TextEditingController();
   final _cart = CartService.instance;
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _customer.dispose();
-    super.dispose();
-  }
 
   Future<void> _clear() async {
     final ok = await confirmDelete(
@@ -32,17 +23,11 @@ class _CartPageState extends State<CartPage> {
     if (ok) _cart.clear();
   }
 
-  Future<void> _checkout() async {
-    if (_saving || _cart.isEmpty) return;
-    if (!_formKey.currentState!.validate()) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final nav = Navigator.of(context);
-    setState(() => _saving = true);
-    final id = await TransactionDao().create(_customer.text.trim(), _cart.lines);
-    _cart.clear();
-    nav.pop();
-    messenger.showSnackBar(
-        SnackBar(content: Text('Pesanan #$id berhasil dibuat')));
+  /// Form pemesanan (member, jam ambil, catatan) ada di CheckoutPage.
+  void _next() {
+    if (_cart.isEmpty) return;
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => const CheckoutPage()));
   }
 
   @override
@@ -134,23 +119,9 @@ class _CartPageState extends State<CartPage> {
       ),
       child: SafeArea(
         top: false,
-        child: Form(
-          key: _formKey,
-          child: Column(
+        child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
-                controller: _customer,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama pelanggan',
-                  prefixIcon: Icon(Icons.person_outline),
-                ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Nama pelanggan wajib diisi'
-                    : null,
-              ),
-              const SizedBox(height: 12),
               Row(
                 children: [
                   const Text('Total',
@@ -168,9 +139,9 @@ class _CartPageState extends State<CartPage> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: _saving ? null : _checkout,
-                  icon: const Icon(Icons.check),
-                  label: const Text('Checkout'),
+                  onPressed: _next,
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text('Lanjut ke Pemesanan'),
                 ),
               ),
               const SizedBox(height: 8),
